@@ -412,7 +412,11 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:30px 0 40px;colo
     $("ver").textContent="Версия "+String(last.tag_name).replace(/^v/i,"");
     $("date").textContent="от "+when(last.published_at);
     if(setup){$("size").textContent="Установщик · "+Math.max(1,Math.round(setup.size/1048576))+" МБ"}
-    else{document.querySelectorAll("[data-dl]").forEach(function(a){a.href=last.html_url});$("size").textContent="Страница релиза"}
+    else{                       // установщика в релизе ещё нет — качаем архив лаунчера напрямую, без перехода на GitHub
+      var zip=(last.assets||[]).filter(function(a){return /win64\.zip$/i.test(a.name)})[0];
+      if(zip){document.querySelectorAll("[data-dl]").forEach(function(a){a.href=zip.browser_download_url;a.setAttribute("download","")});$("size").textContent="Архив · "+Math.max(1,Math.round(zip.size/1048576))+" МБ"}
+      else{document.querySelectorAll("[data-dl]").forEach(function(a){a.href=last.html_url});$("size").textContent="Страница релиза"}
+    }
     $("rels").innerHTML=list.map(function(r,i){
       return '<div class="rel'+(i?'':' cap first')+'"><div class="h"><b>'+esc(String(r.tag_name).replace(/^v/i,""))+'</b>'+(i?'':'<span class="badge">ПОСЛЕДНЯЯ</span>')+'<small>'+esc(when(r.published_at))+'</small></div>'+notes(r.body)+'</div>';
     }).join("");
